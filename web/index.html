@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiceLeaf AI — Chẩn đoán bệnh lá lúa (MobileNetV2 &amp; Grad-CAM)</title>
+  <meta
+    name="description"
+    content="Ứng dụng chẩn đoán 3 bệnh lá lúa (Bệnh Bạc Lá, Bệnh Đốm Nâu, Bệnh Đốm Than) sử dụng PyTorch MobileNetV2, trực quan hóa Grad-CAM thật và đối chiếu đánh giá khoa học."
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">RL</div>
+        <div>
+          <p class="brand-name">RiceLeaf AI</p>
+          <p class="brand-sub">MobileNetV2 &amp; Grad-CAM Explainability</p>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Điều hướng chính">
+        <a href="#diagnosis">Chẩn đoán</a>
+        <a href="#benchmark">Đối chiếu khoa học</a>
+        <a href="#notebook-charts">Biểu đồ Colab</a>
+      </nav>
+
+      <div id="statusBadge" class="status-pill" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="statusText">Đang kết nối mô hình...</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-strip">
+      <div class="hero-copy">
+        <span class="eyebrow">UCI Rice Leaf Diseases (ID 486 · CC BY 4.0)</span>
+        <h1>Chẩn đoán bệnh lá lúa &amp; giải thích trực quan bằng Grad-CAM</h1>
+        <p>
+          Suy luận trực tiếp trên mô hình PyTorch MobileNetV2 đã tách tập Test độc lập
+          (70/15/15, SHA-256 dedup), trả xác suất 3 lớp bệnh và bản đồ nhiệt Grad-CAM từ
+          lớp tích chập cuối <code>features[-1]</code>.
+        </p>
+      </div>
+      <div class="hero-kpis" id="heroKpis">
+        <div class="kpi-box">
+          <span class="kpi-label">Test Accuracy độc lập</span>
+          <strong class="kpi-value" id="kpiTestAcc">—</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Macro F1 (Test n=18)</span>
+          <strong class="kpi-value" id="kpiMacroF1">—</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Dung lượng checkpoint</span>
+          <strong class="kpi-value" id="kpiModelSize">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <div id="dataNotice" class="notice-banner hidden" role="status">
+      <strong>Lưu ý chế độ không có thư mục <code>data/</code>:</strong>
+      Thư mục ảnh mẫu cục bộ chưa tồn tại trên máy này. Bạn vẫn có thể kéo thả, chọn tệp
+      hoặc nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> để dán ảnh lá lúa bất kỳ và chẩn đoán bình thường.
+    </div>
+
+    <section id="diagnosis" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>1. Khu vực Chẩn đoán thật</h2>
+          <p>Hỗ trợ tải ảnh JPEG, PNG, WEBP tối đa 15 MB, kéo thả, dán từ clipboard hoặc chọn nhanh ảnh thuộc tập Test.</p>
+        </div>
+      </div>
+
+      <div class="diagnosis-grid">
+        <div class="panel input-panel">
+          <div
+            id="dropzone"
+            class="dropzone"
+            tabindex="0"
+            role="button"
+            aria-label="Kéo thả ảnh vào đây, nhấn để chọn tệp, hoặc dán Ctrl+V"
+          >
+            <input
+              id="fileInput"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              hidden
+            />
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <p class="dropzone-title">Kéo thả ảnh lá lúa vào đây</p>
+            <p class="dropzone-hint">
+              hoặc <span class="link-like">chọn tệp từ máy</span> · hỗ trợ dán nhanh <kbd>Ctrl</kbd>+<kbd>V</kbd>
+            </p>
+            <p class="dropzone-spec">JPEG / PNG / WEBP · Tối đa 15 MB · Tối đa 8192px</p>
+          </div>
+
+          <div class="action-row">
+            <button id="browseBtn" type="button" class="btn btn-primary">Chọn ảnh từ máy</button>
+            <button id="clearBtn" type="button" class="btn btn-ghost">Xóa kết quả</button>
+          </div>
+
+          <div class="samples-box">
+            <div class="samples-head">
+              <div>
+                <h3>Ảnh mẫu từ tập Test độc lập</h3>
+                <p id="samplesSummary" class="muted-small">Đang kiểm tra ảnh mẫu cục bộ...</p>
+              </div>
+              <div class="sample-filters" role="group" aria-label="Lọc ảnh mẫu theo bệnh">
+                <button type="button" class="filter-chip active" data-filter="all">Tất cả</button>
+                <button type="button" class="filter-chip" data-filter="Bacterial leaf blight">Bạc Lá</button>
+                <button type="button" class="filter-chip" data-filter="Brown spot">Đốm Nâu</button>
+                <button type="button" class="filter-chip" data-filter="Leaf smut">Đốm Than</button>
+              </div>
+            </div>
+            <div id="sampleGrid" class="sample-grid"></div>
+          </div>
+        </div>
+
+        <div class="panel result-panel">
+          <div id="resultPlaceholder" class="empty-state">
+            <p class="empty-title">Chưa có ảnh được phân tích</p>
+            <p class="empty-desc">
+              Chọn một ảnh lá lúa bên trái hoặc dán trực tiếp từ clipboard (<kbd>Ctrl</kbd>+<kbd>V</kbd>)
+              để xem xác suất dự đoán và bản đồ Grad-CAM thật.
+            </p>
+          </div>
+
+          <div id="loadingBox" class="loading-state hidden" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <p>Đang tiền xử lý, suy luận MobileNetV2 và tính Grad-CAM...</p>
+          </div>
+
+          <div id="errorBox" class="error-banner hidden" role="alert"></div>
+
+          <div id="resultContent" class="result-content hidden">
+            <div class="pred-header">
+              <div>
+                <span class="pred-label">Kết quả nhận diện</span>
+                <h3 id="predTitleVi" class="pred-title">—</h3>
+                <p id="predSubEn" class="pred-sub">—</p>
+              </div>
+              <div class="pred-metrics">
+                <span id="predConfidence" class="confidence-pill">—</span>
+                <span id="predMeta" class="latency-pill">—</span>
+              </div>
+            </div>
+
+            <div id="groundTruthTag" class="gt-banner hidden"></div>
+
+            <div class="prob-section">
+              <h4>Phân phối xác suất 3 lớp (tổng = 100%)</h4>
+              <div id="probBars" class="prob-bars"></div>
+            </div>
+
+            <div class="visuals-grid">
+              <figure class="visual-card">
+                <figcaption>Ảnh đầu vào (224 × 224 RGB)</figcaption>
+                <img id="origPreview" alt="Ảnh lá lúa đầu vào đã chuẩn hóa 224x224" />
+              </figure>
+              <figure class="visual-card">
+                <figcaption>Grad-CAM thật (<code>features[-1]</code>)</figcaption>
+                <img id="gradcamPreview" alt="Bản đồ nhiệt Grad-CAM phủ lên ảnh lá lúa" />
+                <div class="heatmap-legend">
+                  <span>Thấp</span>
+                  <div class="legend-bar" aria-hidden="true"></div>
+                  <span>Cao (vùng chú ý)</span>
+                </div>
+              </figure>
+            </div>
+
+            <div class="clinical-grid">
+              <div class="clinical-card">
+                <h4>Triệu chứng đặc trưng</h4>
+                <p id="symptomsText"></p>
+              </div>
+              <div class="clinical-card">
+                <h4>Khuyến nghị xử lý ngắn</h4>
+                <p id="recommendationText"></p>
+              </div>
+            </div>
+
+            <p class="scope-disclaimer">
+              <strong>Giới hạn mô hình:</strong> Bộ phân loại chỉ huấn luyện trên 3 bệnh lá lúa thuộc UCI ID 486;
+              chưa có lớp <em>Healthy</em> (lá khỏe) hoặc phát hiện ảnh ngoài phân bố (OOD). Kết quả dùng để tham khảo kỹ thuật.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmark" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>2. Báo cáo &amp; Đối chiếu khoa học</h2>
+          <p>
+            So sánh trung thực giữa quy trình PyTorch nâng cấp (tách Test độc lập + SHA-256 dedup)
+            và kết quả lưu trữ của Notebook Colab gốc.
+          </p>
+        </div>
+      </div>
+
+      <div class="comparison-grid">
+        <article class="panel audit-card audit-highlight">
+          <div class="audit-card-head">
+            <span class="tag tag-green">Phase 1B · PyTorch Local</span>
+            <h3>Đánh giá trên tập Test độc lập</h3>
+          </div>
+          <ul id="pytorchAuditList" class="audit-list">
+            <li>Đang tải số liệu từ <code>models/metrics.json</code>...</li>
+          </ul>
+          <div class="table-wrap">
+            <table class="data-table" aria-label="Chỉ số từng lớp trên tập Test">
+              <thead>
+                <tr>
+                  <th>Lớp bệnh</th>
+                  <th>Precision</th>
+                  <th>Recall</th>
+                  <th>F1-score</th>
+                  <th>Support</th>
+                </tr>
+              </thead>
+              <tbody id="perClassTbody"></tbody>
+            </table>
+          </div>
+          <div class="cm-wrap">
+            <h4>Ma trận nhầm lẫn tập Test (3 × 3, n = 18)</h4>
+            <div id="confusionMatrixContainer"></div>
+          </div>
+        </article>
+
+        <article class="panel audit-card">
+          <div class="audit-card-head">
+            <span class="tag tag-amber">Notebook Colab · Lưu trữ</span>
+            <h3>Đối chiếu kết quả TF/Keras gốc</h3>
+          </div>
+          <ul id="colabAuditList" class="audit-list">
+            <li><strong>Độ chính xác ghi nhận:</strong> <code>91,67%</code> (22/24 ảnh đúng) trên <code>val_gen</code>.</li>
+            <li><strong>Cấu trúc chia dữ liệu:</strong> <code>80% Train (96) / 20% Val (24)</code> — <strong>không có tập Test riêng</strong>.</li>
+            <li><strong>Điểm cần lưu ý:</strong> Cùng một <code>val_gen</code> được dùng cho <code>EarlyStopping</code>, <code>ReduceLROnPlateau</code> và báo cáo cuối nên có thiên lệch lạc quan chọn mô hình.</li>
+            <li><strong>Cải tiến ở Phase 1B:</strong> Kiểm tra trùng lặp SHA-256 trước khi chia; tách stratified 70/15/15; augmentation chỉ áp dụng lên Train; khóa toàn bộ seed 42; giữ mọi <code>nn.BatchNorm2d</code> ở <code>eval()</code> trong Stage 2.</li>
+          </ul>
+          <div class="table-wrap">
+            <table class="data-table" aria-label="Bảng đối chiếu hai quy trình">
+              <thead>
+                <tr>
+                  <th>Tiêu chí</th>
+                  <th>Notebook Colab (TF/Keras)</th>
+                  <th>Local Pipeline (PyTorch)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Kiểm tra trùng SHA-256</td>
+                  <td>Chưa kiểm tra</td>
+                  <td>120 gốc → 0 trùng → 120</td>
+                </tr>
+                <tr>
+                  <td>Phân chia dữ liệu</td>
+                  <td>80% Train (96) / 20% Val (24)</td>
+                  <td>70% Train (84) / 15% Val (18) / 15% Test (18)</td>
+                </tr>
+                <tr>
+                  <td>Tập đánh giá cuối</td>
+                  <td><code>val_gen</code> (trùng early stopping)</td>
+                  <td>Tập Test giữ riêng hoàn toàn</td>
+                </tr>
+                <tr>
+                  <td>Độ chính xác công bố</td>
+                  <td>91,67% (Val n=24)</td>
+                  <td id="comparePyTorchAcc">94,44% (Test n=18)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="notebook-charts" class="section-block">
+      <div class="section-head">
+        <div>
+          <h2>3. Biểu đồ lưu trữ từ Notebook Colab (<code>assets/</code>)</h2>
+          <p>Nhấn vào từng biểu đồ để phóng to. Các hình này được giữ nguyên vẹn từ quá trình chạy Notebook Colab gốc.</p>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <figure class="chart-card" data-caption="Mẫu ảnh sau Data Augmentation (Notebook Colab)">
+          <img src="/assets/data_augmentation_samples.png" alt="Ảnh mẫu sau Data Augmentation" loading="lazy" />
+          <figcaption>1. Mẫu ảnh sau Data Augmentation</figcaption>
+        </figure>
+        <figure class="chart-card" data-caption="Ma trận nhầm lẫn và đường cong Accuracy (Notebook Colab, Val n=24)">
+          <img src="/assets/confusion_matrix_and_accuracy.png" alt="Ma trận nhầm lẫn và Accuracy qua các epoch" loading="lazy" />
+          <figcaption>2. Confusion Matrix &amp; Accuracy Curves</figcaption>
+        </figure>
+        <figure class="chart-card" data-caption="Đường cong Training &amp; Validation Loss qua 2 giai đoạn">
+          <img src="/assets/training_loss_curves.png" alt="Training và Validation Loss qua các epoch" loading="lazy" />
+          <figcaption>3. Training &amp; Validation Loss Curves</figcaption>
+        </figure>
+        <figure class="chart-card" data-caption="Dự đoán mẫu trên DSC_0293.JPG (Notebook Colab)">
+          <img src="/assets/inference_sample_prediction.png" alt="Kết quả dự đoán mẫu trên DSC_0293.JPG" loading="lazy" />
+          <figcaption>4. Sample Prediction (DSC_0293.JPG)</figcaption>
+        </figure>
+        <figure class="chart-card" data-caption="Trực quan hóa Grad-CAM trên lớp Conv_1 (Notebook Colab)">
+          <img src="/assets/gradcam_visualization.png" alt="Biểu đồ Grad-CAM trong Notebook Colab" loading="lazy" />
+          <figcaption>5. Grad-CAM Visualization (Conv_1)</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>RiceLeaf AI · Đặng Đại Lợi (<code>@ddloi</code>) · Dữ liệu UCI ML Repository ID 486 (CC BY 4.0)</p>
+      <p>Chạy cục bộ với FastAPI &amp; PyTorch MobileNetV2</p>
+    </div>
+  </footer>
+
+  <dialog id="chartModal" class="chart-modal" aria-label="Phóng to biểu đồ">
+    <div class="modal-head">
+      <p id="modalCaption"></p>
+      <button id="modalCloseBtn" type="button" class="btn btn-ghost">Đóng (Esc)</button>
+    </div>
+    <img id="modalImage" alt="" />
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Libraries imported in rice_leaf_disease_detection.ipynb
+# Note: Saved notebook cell outputs do not record exact package versions
+# (only Keras 3-style `.keras` export and progress formatting are observed),
+# so versions are intentionally unpinned rather than guessed.
+
+# Direct imports in notebook cells
+tensorflow
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+opencv-python
+
+# Indirect runtime dependencies (image I/O, ImageDataGenerator affine transforms, local notebook runner)
+# Note: Cell 0 also imports `google.colab` (available natively in Google Colab only).
+pillow
+scipy
+jupyter

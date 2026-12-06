@@ -5,11 +5,14 @@ from __future__ import annotations
 import argparse
 import copy
 import hashlib
+import http.client
 import json
 import os
 import random
 import shutil
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from datetime import datetime, timezone
@@ -151,14 +154,50 @@ def ensure_dataset(data_dir: Path, skip_download: bool = False) -> bool:
         zip_path = tmpdir / "rice_leaf_diseases.zip"
         req = urllib.request.Request(
             UCI_DATASET_URL,
-            headers={"User-Agent": "RiceLeafAI-Trainer/1.0"},
+            headers={
+                "User-Agent": "RiceLeafAI-Trainer/1.0",
+                "Connection": "close",
+            },
         )
-        with urllib.request.urlopen(req, timeout=120) as resp, open(zip_path, "wb") as f:
-            shutil.copyfileobj(resp, f)
-
-        extract_root = tmpdir / "extracted"
-        safe_extract_zip(zip_path, extract_root)
-        _normalize_extracted_layout(extract_root, data_dir)
+        last_err: Exception | None = None
+        for attempt in range(1, 6):
+            try:
+                downloaded = 0
+                next_log_mb = 2
+                with (
+                    urllib.request.urlopen(req, timeout=60) as resp,
+                    open(zip_path, "wb") as f,
+                ):
+                    while chunk := resp.read(256 * 1024):
+                        f.write(chunk)
+                        downloaded += len(chunk)
+                        if downloaded >= next_log_mb * 1024 * 1024:
+                            print(
+                                f"[DATA] Downloaded {downloaded / (1024 * 1024):.1f} MB..."
+                            )
+                            next_log_mb += 2
+                extract_root = tmpdir / f"extracted_{attempt}"
+                safe_extract_zip(zip_path, extract_root)
+                _normalize_extracted_layout(extract_root, data_dir)
+                last_err = None
+                break
+            except (
+                http.client.HTTPException,
+                urllib.error.URLError,
+                TimeoutError,
+                OSError,
+                zipfile.BadZipFile,
+            ) as exc:
+                last_err = exc
+                if attempt < 5:
+                    wait_sec = 3 * attempt
+                    print(
+                        f"[DATA] Download/extract attempt {attempt} failed ({exc}); "
+                        f"retrying in {wait_sec}s..."
+                    )
+                    time.sleep(wait_sec)
+        if last_err is not None:
+            raise last_err
 
     if not _has_complete_dataset(data_dir, CLASS_NAMES):
         raise RuntimeError(f"Dataset extraction incomplete under '{data_dir}'.")

@@ -1,0 +1,623 @@
+{
+  "generated_at_utc": "2026-12-06T07:13:37.558596+00:00",
+  "dataset": {
+    "name": "UCI ML Repository — Rice Leaf Diseases (ID 486)",
+    "source_url": "https://archive.ics.uci.edu/static/public/486/rice+leaf+diseases.zip",
+    "doi": "https://doi.org/10.24432/C5R013",
+    "license": "CC BY 4.0",
+    "deduplication": {
+      "total_raw_images": 120,
+      "duplicates_removed": 0,
+      "total_unique_images": 120,
+      "raw_per_class": {
+        "Bacterial leaf blight": 40,
+        "Brown spot": 40,
+        "Leaf smut": 40
+      },
+      "unique_per_class": {
+        "Bacterial leaf blight": 40,
+        "Brown spot": 40,
+        "Leaf smut": 40
+      },
+      "duplicate_details": []
+    }
+  },
+  "splits": {
+    "ratios": {
+      "train": 0.7,
+      "val": 0.15,
+      "test": 0.15
+    },
+    "counts": {
+      "train": 84,
+      "val": 18,
+      "test": 18
+    },
+    "per_class": {
+      "train": {
+        "Bacterial leaf blight": 28,
+        "Brown spot": 28,
+        "Leaf smut": 28
+      },
+      "val": {
+        "Bacterial leaf blight": 6,
+        "Brown spot": 6,
+        "Leaf smut": 6
+      },
+      "test": {
+        "Bacterial leaf blight": 6,
+        "Brown spot": 6,
+        "Leaf smut": 6
+      }
+    }
+  },
+  "training": {
+    "architecture": "MobileNetV2 (torchvision IMAGENET1K_V1)",
+    "seed": 42,
+    "batch_size": 16,
+    "dropout": 0.3,
+    "stage1_epochs": 25,
+    "stage1_lr": 0.001,
+    "stage2_epochs": 20,
+    "stage2_lr_backbone": 8e-05,
+    "stage2_lr_head": 0.00016,
+    "stage2_unfrozen_blocks": "features[-3:] (BatchNorm2d kept in eval)",
+    "best_val_checkpoint": {
+      "stage": 2,
+      "epoch": 43,
+      "val_acc": 0.9444,
+      "val_loss": 0.2246
+    },
+    "history": [
+      {
+        "stage": 1,
+        "epoch": 1,
+        "train_loss": 1.148,
+        "train_acc": 0.4167,
+        "val_loss": 1.0423,
+        "val_acc": 0.4444
+      },
+      {
+        "stage": 1,
+        "epoch": 2,
+        "train_loss": 0.8968,
+        "train_acc": 0.5833,
+        "val_loss": 0.8877,
+        "val_acc": 0.5556
+      },
+      {
+        "stage": 1,
+        "epoch": 3,
+        "train_loss": 0.7835,
+        "train_acc": 0.7024,
+        "val_loss": 0.7839,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 4,
+        "train_loss": 0.72,
+        "train_acc": 0.75,
+        "val_loss": 0.7813,
+        "val_acc": 0.6667
+      },
+      {
+        "stage": 1,
+        "epoch": 5,
+        "train_loss": 0.6249,
+        "train_acc": 0.7738,
+        "val_loss": 0.7608,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 6,
+        "train_loss": 0.5701,
+        "train_acc": 0.8095,
+        "val_loss": 0.6812,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 7,
+        "train_loss": 0.5411,
+        "train_acc": 0.8214,
+        "val_loss": 0.6357,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 8,
+        "train_loss": 0.5273,
+        "train_acc": 0.7976,
+        "val_loss": 0.6245,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 9,
+        "train_loss": 0.4843,
+        "train_acc": 0.8333,
+        "val_loss": 0.6629,
+        "val_acc": 0.6667
+      },
+      {
+        "stage": 1,
+        "epoch": 10,
+        "train_loss": 0.4777,
+        "train_acc": 0.8452,
+        "val_loss": 0.6553,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 11,
+        "train_loss": 0.4587,
+        "train_acc": 0.869,
+        "val_loss": 0.5859,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 12,
+        "train_loss": 0.4774,
+        "train_acc": 0.7857,
+        "val_loss": 0.5908,
+        "val_acc": 0.7778
+      },
+      {
+        "stage": 1,
+        "epoch": 13,
+        "train_loss": 0.4015,
+        "train_acc": 0.8571,
+        "val_loss": 0.5731,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 14,
+        "train_loss": 0.4518,
+        "train_acc": 0.8571,
+        "val_loss": 0.5838,
+        "val_acc": 0.7778
+      },
+      {
+        "stage": 1,
+        "epoch": 15,
+        "train_loss": 0.4256,
+        "train_acc": 0.8452,
+        "val_loss": 0.5751,
+        "val_acc": 0.7778
+      },
+      {
+        "stage": 1,
+        "epoch": 16,
+        "train_loss": 0.4112,
+        "train_acc": 0.881,
+        "val_loss": 0.5731,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 1,
+        "epoch": 17,
+        "train_loss": 0.3776,
+        "train_acc": 0.9286,
+        "val_loss": 0.5788,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 1,
+        "epoch": 18,
+        "train_loss": 0.3853,
+        "train_acc": 0.8571,
+        "val_loss": 0.5641,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 1,
+        "epoch": 19,
+        "train_loss": 0.376,
+        "train_acc": 0.9048,
+        "val_loss": 0.5467,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 1,
+        "epoch": 20,
+        "train_loss": 0.335,
+        "train_acc": 0.9762,
+        "val_loss": 0.532,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 1,
+        "epoch": 21,
+        "train_loss": 0.3507,
+        "train_acc": 0.9167,
+        "val_loss": 0.5273,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 1,
+        "epoch": 22,
+        "train_loss": 0.3635,
+        "train_acc": 0.9167,
+        "val_loss": 0.5263,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 1,
+        "epoch": 23,
+        "train_loss": 0.3488,
+        "train_acc": 0.8929,
+        "val_loss": 0.5238,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 1,
+        "epoch": 24,
+        "train_loss": 0.3493,
+        "train_acc": 0.9167,
+        "val_loss": 0.5229,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 1,
+        "epoch": 25,
+        "train_loss": 0.3911,
+        "train_acc": 0.8929,
+        "val_loss": 0.5228,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 2,
+        "epoch": 26,
+        "train_loss": 0.4104,
+        "train_acc": 0.8452,
+        "val_loss": 0.3315,
+        "val_acc": 0.8889
+      },
+      {
+        "stage": 2,
+        "epoch": 27,
+        "train_loss": 0.3664,
+        "train_acc": 0.881,
+        "val_loss": 0.6597,
+        "val_acc": 0.7222
+      },
+      {
+        "stage": 2,
+        "epoch": 28,
+        "train_loss": 0.3738,
+        "train_acc": 0.7976,
+        "val_loss": 0.2668,
+        "val_acc": 0.8333
+      },
+      {
+        "stage": 2,
+        "epoch": 29,
+        "train_loss": 0.3617,
+        "train_acc": 0.9048,
+        "val_loss": 0.432,
+        "val_acc": 0.7778
+      },
+      {
+        "stage": 2,
+        "epoch": 30,
+        "train_loss": 0.2249,
+        "train_acc": 0.9286,
+        "val_loss": 0.4846,
+        "val_acc": 0.8889
+      },
+      {
+        "stage": 2,
+        "epoch": 31,
+        "train_loss": 0.1867,
+        "train_acc": 0.9405,
+        "val_loss": 0.2622,
+        "val_acc": 0.8889
+      },
+      {
+        "stage": 2,
+        "epoch": 32,
+        "train_loss": 0.1126,
+        "train_acc": 0.9881,
+        "val_loss": 0.2218,
+        "val_acc": 0.8889
+      },
+      {
+        "stage": 2,
+        "epoch": 33,
+        "train_loss": 0.1441,
+        "train_acc": 0.9405,
+        "val_loss": 0.2877,
+        "val_acc": 0.8889
+      },
+      {
+        "stage": 2,
+        "epoch": 34,
+        "train_loss": 0.1093,
+        "train_acc": 0.9881,
+        "val_loss": 0.3087,
+        "val_acc": 0.8889
+      },
+      {
+        "stage": 2,
+        "epoch": 35,
+        "train_loss": 0.0927,
+        "train_acc": 0.9762,
+        "val_loss": 0.2819,
+        "val_acc": 0.8889
+      },
+      {
+        "stage": 2,
+        "epoch": 36,
+        "train_loss": 0.0911,
+        "train_acc": 0.9881,
+        "val_loss": 0.2653,
+        "val_acc": 0.9444
+      },
+      {
+        "stage": 2,
+        "epoch": 37,
+        "train_loss": 0.0822,
+        "train_acc": 0.9643,
+        "val_loss": 0.3166,
+        "val_acc": 0.9444
+      },
+      {
+        "stage": 2,
+        "epoch": 38,
+        "train_loss": 0.1036,
+        "train_acc": 0.9643,
+        "val_loss": 0.34,
+        "val_acc": 0.8889
+      },
+      {
+        "stage": 2,
+        "epoch": 39,
+        "train_loss": 0.1018,
+        "train_acc": 0.9881,
+        "val_loss": 0.2765,
+        "val_acc": 0.9444
+      },
+      {
+        "stage": 2,
+        "epoch": 40,
+        "train_loss": 0.0792,
+        "train_acc": 0.9881,
+        "val_loss": 0.2563,
+        "val_acc": 0.9444
+      },
+      {
+        "stage": 2,
+        "epoch": 41,
+        "train_loss": 0.0621,
+        "train_acc": 0.9762,
+        "val_loss": 0.2417,
+        "val_acc": 0.9444
+      },
+      {
+        "stage": 2,
+        "epoch": 42,
+        "train_loss": 0.0705,
+        "train_acc": 0.9762,
+        "val_loss": 0.2287,
+        "val_acc": 0.9444
+      },
+      {
+        "stage": 2,
+        "epoch": 43,
+        "train_loss": 0.0613,
+        "train_acc": 0.9881,
+        "val_loss": 0.2246,
+        "val_acc": 0.9444
+      },
+      {
+        "stage": 2,
+        "epoch": 44,
+        "train_loss": 0.098,
+        "train_acc": 0.9524,
+        "val_loss": 0.2257,
+        "val_acc": 0.9444
+      },
+      {
+        "stage": 2,
+        "epoch": 45,
+        "train_loss": 0.0778,
+        "train_acc": 0.9881,
+        "val_loss": 0.2269,
+        "val_acc": 0.9444
+      }
+    ]
+  },
+  "test_metrics": {
+    "accuracy": 0.9444,
+    "macro_precision": 0.9524,
+    "macro_recall": 0.9444,
+    "macro_f1": 0.9441,
+    "weighted_f1": 0.9441,
+    "test_loss": 0.1595,
+    "per_class": {
+      "Bacterial leaf blight": {
+        "label_vi": "Bệnh Bạc Lá",
+        "precision": 1.0,
+        "recall": 0.8333,
+        "f1_score": 0.9091,
+        "support": 6
+      },
+      "Brown spot": {
+        "label_vi": "Bệnh Đốm Nâu",
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1_score": 0.9231,
+        "support": 6
+      },
+      "Leaf smut": {
+        "label_vi": "Bệnh Đốm Than",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1_score": 1.0,
+        "support": 6
+      }
+    },
+    "confusion_matrix": [
+      [
+        5,
+        1,
+        0
+      ],
+      [
+        0,
+        6,
+        0
+      ],
+      [
+        0,
+        0,
+        6
+      ]
+    ],
+    "class_order": [
+      "Bacterial leaf blight",
+      "Brown spot",
+      "Leaf smut"
+    ]
+  },
+  "hardware": {
+    "device": "cuda",
+    "device_name": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "torch_version": "2.6.0+cu124",
+    "model_file": "models/mobilenetv2_rice_leaf.pt",
+    "model_size_bytes": 9146914,
+    "model_size_mb": 8.72
+  },
+  "test_samples": [
+    {
+      "id": "test_00_DSC_0336",
+      "filename": "DSC_0336.jpg",
+      "class_name": "Leaf smut",
+      "class_name_vi": "Bệnh Đốm Than",
+      "relative_path": "data/rice_leaf_diseases/Leaf smut/DSC_0336.jpg"
+    },
+    {
+      "id": "test_01_DSC_0301",
+      "filename": "DSC_0301.JPG",
+      "class_name": "Brown spot",
+      "class_name_vi": "Bệnh Đốm Nâu",
+      "relative_path": "data/rice_leaf_diseases/Brown spot/DSC_0301.JPG"
+    },
+    {
+      "id": "test_02_DSC_0399",
+      "filename": "DSC_0399.JPG",
+      "class_name": "Bacterial leaf blight",
+      "class_name_vi": "Bệnh Bạc Lá",
+      "relative_path": "data/rice_leaf_diseases/Bacterial leaf blight/DSC_0399.JPG"
+    },
+    {
+      "id": "test_03_DSC_0393",
+      "filename": "DSC_0393.JPG",
+      "class_name": "Bacterial leaf blight",
+      "class_name_vi": "Bệnh Bạc Lá",
+      "relative_path": "data/rice_leaf_diseases/Bacterial leaf blight/DSC_0393.JPG"
+    },
+    {
+      "id": "test_04_DSC_0500",
+      "filename": "DSC_0500.jpg",
+      "class_name": "Leaf smut",
+      "class_name_vi": "Bệnh Đốm Than",
+      "relative_path": "data/rice_leaf_diseases/Leaf smut/DSC_0500.jpg"
+    },
+    {
+      "id": "test_05_DSC_0115",
+      "filename": "DSC_0115.jpg",
+      "class_name": "Brown spot",
+      "class_name_vi": "Bệnh Đốm Nâu",
+      "relative_path": "data/rice_leaf_diseases/Brown spot/DSC_0115.jpg"
+    },
+    {
+      "id": "test_06_DSC_0330",
+      "filename": "DSC_0330.jpg",
+      "class_name": "Leaf smut",
+      "class_name_vi": "Bệnh Đốm Than",
+      "relative_path": "data/rice_leaf_diseases/Leaf smut/DSC_0330.jpg"
+    },
+    {
+      "id": "test_07_DSC_0327",
+      "filename": "DSC_0327.JPG",
+      "class_name": "Leaf smut",
+      "class_name_vi": "Bệnh Đốm Than",
+      "relative_path": "data/rice_leaf_diseases/Leaf smut/DSC_0327.JPG"
+    },
+    {
+      "id": "test_08_DSC_0389",
+      "filename": "DSC_0389.JPG",
+      "class_name": "Bacterial leaf blight",
+      "class_name_vi": "Bệnh Bạc Lá",
+      "relative_path": "data/rice_leaf_diseases/Bacterial leaf blight/DSC_0389.JPG"
+    },
+    {
+      "id": "test_09_DSC_0375",
+      "filename": "DSC_0375.JPG",
+      "class_name": "Bacterial leaf blight",
+      "class_name_vi": "Bệnh Bạc Lá",
+      "relative_path": "data/rice_leaf_diseases/Bacterial leaf blight/DSC_0375.JPG"
+    },
+    {
+      "id": "test_10_DSC_0394",
+      "filename": "DSC_0394.jpg",
+      "class_name": "Brown spot",
+      "class_name_vi": "Bệnh Đốm Nâu",
+      "relative_path": "data/rice_leaf_diseases/Brown spot/DSC_0394.jpg"
+    },
+    {
+      "id": "test_11_DSC_0315",
+      "filename": "DSC_0315.jpg",
+      "class_name": "Leaf smut",
+      "class_name_vi": "Bệnh Đốm Than",
+      "relative_path": "data/rice_leaf_diseases/Leaf smut/DSC_0315.jpg"
+    },
+    {
+      "id": "test_12_DSC_0295",
+      "filename": "DSC_0295.JPG",
+      "class_name": "Brown spot",
+      "class_name_vi": "Bệnh Đốm Nâu",
+      "relative_path": "data/rice_leaf_diseases/Brown spot/DSC_0295.JPG"
+    },
+    {
+      "id": "test_13_DSC_0504",
+      "filename": "DSC_0504.jpg",
+      "class_name": "Leaf smut",
+      "class_name_vi": "Bệnh Đốm Than",
+      "relative_path": "data/rice_leaf_diseases/Leaf smut/DSC_0504.jpg"
+    },
+    {
+      "id": "test_14_DSC_0110",
+      "filename": "DSC_0110.jpg",
+      "class_name": "Brown spot",
+      "class_name_vi": "Bệnh Đốm Nâu",
+      "relative_path": "data/rice_leaf_diseases/Brown spot/DSC_0110.jpg"
+    },
+    {
+      "id": "test_15_DSC_0403",
+      "filename": "DSC_0403.JPG",
+      "class_name": "Bacterial leaf blight",
+      "class_name_vi": "Bệnh Bạc Lá",
+      "relative_path": "data/rice_leaf_diseases/Bacterial leaf blight/DSC_0403.JPG"
+    },
+    {
+      "id": "test_16_DSC_0370",
+      "filename": "DSC_0370.jpg",
+      "class_name": "Bacterial leaf blight",
+      "class_name_vi": "Bệnh Bạc Lá",
+      "relative_path": "data/rice_leaf_diseases/Bacterial leaf blight/DSC_0370.jpg"
+    },
+    {
+      "id": "test_17_DSC_0119",
+      "filename": "DSC_0119.jpg",
+      "class_name": "Brown spot",
+      "class_name_vi": "Bệnh Đốm Nâu",
+      "relative_path": "data/rice_leaf_diseases/Brown spot/DSC_0119.jpg"
+    }
+  ]
+}

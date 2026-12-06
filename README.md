@@ -26,37 +26,37 @@ Rice is the primary staple crop in Vietnam and Southeast Asia. Early and accurat
 
 ## 📸 Visual Showcase & Demo Figures
 
-### 1. Dataset Samples
-<p align="center">
-  <img src="assets/sample_diseased_leaves.png" alt="Sample Diseased Leaves" width="90%" />
-  <br/>
-  <em>Figure 1: Representative leaf samples across Healthy, Bacterial Leaf Blight, Brown Spot, and Leaf Smut classes.</em>
-</p>
-
-### 2. Data Augmentation Pipeline
+### 1. Data Augmentation Samples
 <p align="center">
   <img src="assets/data_augmentation_samples.png" alt="Data Augmentation Samples" width="90%" />
   <br/>
-  <em>Figure 2: Real-time image augmentation transformations (rotation, horizontal flip, zoom, illumination shifts).</em>
+  <em>Figure 1: Sample training batch after <code>ImageDataGenerator</code> augmentations (rotation, shift, shear, zoom, horizontal flip, brightness jitter) across the 3 disease classes.</em>
 </p>
 
-### 3. Model Training History
+### 2. Validation Confusion Matrix & Accuracy Curves
 <p align="center">
-  <img src="assets/training_history_loss_acc.png" alt="Training Loss and Accuracy" width="85%" />
+  <img src="assets/confusion_matrix_and_accuracy.png" alt="Confusion Matrix and Accuracy Curves" width="95%" />
   <br/>
-  <em>Figure 3: Training vs. Validation Loss and Accuracy convergence curves across epochs.</em>
+  <em>Figure 2: Validation confusion matrix (n = 24, 8 per class) alongside Stage 1 (frozen) and Stage 2 (fine-tuning) accuracy curves.</em>
 </p>
 
-### 4. Confusion Matrix & Classification Metrics
+### 3. Training & Validation Loss Curves
+<p align="center">
+  <img src="assets/training_loss_curves.png" alt="Training and Validation Loss Curves" width="85%" />
+  <br/>
+  <em>Figure 3: Training vs. Validation categorical cross-entropy loss across Stage 1 (Epochs 1–18) and Stage 2 fine-tuning (Epochs 19–33).</em>
+</p>
+
+### 4. Sample Inference & Grad-CAM Explainability
 <div align="center">
   <table>
     <tr>
-      <td align="center"><strong>Confusion Matrix</strong></td>
-      <td align="center"><strong>Classification Report Heatmap</strong></td>
+      <td align="center"><strong>Single-Image Prediction (<code>DSC_0293.JPG</code>)</strong></td>
+      <td align="center"><strong>Grad-CAM Activation Overlay (<code>Conv_1</code>)</strong></td>
     </tr>
     <tr>
-      <td><img src="assets/confusion_matrix.png" alt="Confusion Matrix" width="420" /></td>
-      <td><img src="assets/classification_report.png" alt="Classification Report" width="420" /></td>
+      <td><img src="assets/inference_sample_prediction.png" alt="Sample Inference Prediction" width="440" /></td>
+      <td><img src="assets/gradcam_visualization.png" alt="Grad-CAM Visualization" width="440" /></td>
     </tr>
   </table>
 </div>

@@ -6,6 +6,7 @@ import base64
 import io
 import threading
 import time
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -110,8 +111,10 @@ def validate_and_load_image(raw_bytes: bytes) -> ValidatedImage:
     Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
     try:
         try:
-            img = Image.open(io.BytesIO(raw_bytes))
-        except Image.DecompressionBombError as exc:
+            with warnings.catch_warnings():
+                warnings.simplefilter("error", Image.DecompressionBombWarning)
+                img = Image.open(io.BytesIO(raw_bytes))
+        except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exc:
             raise ImageValidationError(
                 "Ảnh vượt quá giới hạn giải nén an toàn (DecompressionBomb).",
                 status_code=413,

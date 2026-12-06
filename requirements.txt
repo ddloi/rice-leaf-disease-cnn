@@ -1,19 +1,27 @@
-# Libraries imported in rice_leaf_disease_detection.ipynb
-# Note: Saved notebook cell outputs do not record exact package versions
-# (only Keras 3-style `.keras` export and progress formatting are observed),
-# so versions are intentionally unpinned rather than guessed.
-
-# Direct imports in notebook cells
-tensorflow
+# ==============================================================================
+# Group 1: Local Web Demo, PyTorch Training & API Tests
+# Used by: app.py, rice_inference.py, scripts/train_local_model.py, tests/
+# ==============================================================================
+torch
+torchvision
 numpy
+pillow
+scikit-learn
+fastapi
+uvicorn
+python-multipart
+httpx
+
+# ==============================================================================
+# Group 2: Original Google Colab / TensorFlow Notebook (Additional Libraries)
+# Used by: rice_leaf_disease_detection.ipynb
+# Note: Shared packages (numpy, pillow, scikit-learn) are listed in Group 1.
+#       Cell 0 also imports `google.colab` (available natively in Google Colab).
+# ==============================================================================
+tensorflow
 pandas
 matplotlib
 seaborn
-scikit-learn
 opencv-python
-
-# Indirect runtime dependencies (image I/O, ImageDataGenerator affine transforms, local notebook runner)
-# Note: Cell 0 also imports `google.colab` (available natively in Google Colab only).
-pillow
 scipy
 jupyter
